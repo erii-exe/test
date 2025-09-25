@@ -1,0 +1,317 @@
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+
+using namespace std;
+
+enum enOperatingType
+{
+    Add = 1,
+    Sub,
+    Mult,
+    Div,
+    MixOp
+};
+
+enum enQuestionLevel
+{
+    Easy = 1,
+    Med,
+    Hard,
+    MixUp
+};
+
+struct stQuestion
+{
+    int number1 = 0;
+    int number2 = 0;
+    enOperatingType QuestionType;
+    enQuestionLevel QuestionLevel;
+    int CorrectAnswer = 0;
+    int PlayerAnswer = 0;
+    bool AnswerResult = false;
+};
+
+struct stQuizz
+{
+    stQuestion QuestionList[100];
+    short NumberOfQuestion;
+    enQuestionLevel QuestionLevel;
+    enOperatingType OpType;
+    short NumberOfWrongAnswer = 0;
+    short NumberOfRightAnswer = 0;
+    bool isPass = false;
+};
+
+string GetQuestionLevelText(enQuestionLevel QuestionLevel)
+{
+    string arrQuestionLevelText[4] = {"easy", "med", "hard", "mix"};
+    return arrQuestionLevelText[QuestionLevel - 1];
+}
+
+string GetOpTypeSymbol(enOperatingType OpType)
+{
+    switch (OpType)
+    {
+    case enOperatingType::Add:
+        return "+";
+    case enOperatingType::Sub:
+        return "-";
+    case enOperatingType::Mult:
+        return "*";
+    case enOperatingType::Div:
+        return "/";
+    default:
+        return "mix";
+    }
+}
+short ReadHowManyQuestions()
+{
+    short NumberOfQuestions = 0;
+
+    do
+    {
+        cout << "how many questions do u want : ";
+        cin >> NumberOfQuestions;
+
+    } while (NumberOfQuestions < 1 || NumberOfQuestions > 10);
+
+    return NumberOfQuestions;
+}
+
+int ReadQuestionAnswer()
+{
+    int answer = 0;
+    cin >> answer;
+    return answer;
+}
+
+int ReadQuestionsLevel()
+{
+    int QuestionsLevel = 0;
+
+    do
+    {
+        cout << "enter quiz level [1] easy [2] med [3] hard [4] mix : ";
+        cin >> QuestionsLevel;
+    } while (QuestionsLevel < 1 || QuestionsLevel > 4);
+
+    return QuestionsLevel;
+}
+
+enOperatingType ReadOpType()
+{
+    short OpType;
+
+    do
+    {
+        cout << "enter op [1] Add [2] sub [3] mult [4] div [5] mix : ";
+        cin >> OpType;
+    } while (OpType < 1 || OpType > 5);
+
+    return enOperatingType(OpType);
+}
+
+int RNG(int from, int to)
+{
+    int RNG = rand() % (to - from + 1) + from;
+    return RNG;
+}
+
+int simpleCalculator(int num1, int num2, enOperatingType OpType)
+{
+    switch (OpType)
+    {
+    case enOperatingType::Add:
+        return num1 + num2;
+    case enOperatingType::Sub:
+        return num1 - num2;
+    case enOperatingType::Mult:
+        return num1 * num2;
+    case enOperatingType::Div:
+        return num1 / num2;
+    default:
+        return num1 + num2;
+    }
+}
+
+stQuestion GenerateQuestion(enQuestionLevel QuestionLevel, enOperatingType OpType)
+{
+    stQuestion Question;
+
+    if (QuestionLevel == enQuestionLevel::MixUp)
+    {
+        QuestionLevel = (enQuestionLevel)RNG(1, 3);
+    }
+
+    if (OpType == enOperatingType::MixOp)
+    {
+        OpType = (enOperatingType)RNG(1, 4);
+    }
+
+    Question.QuestionType = OpType;
+
+    switch (QuestionLevel)
+    {
+    case enQuestionLevel::Easy:
+        Question.number1 = RNG(1, 10);
+        Question.number2 = RNG(1, 10);
+
+        Question.CorrectAnswer = simpleCalculator(Question.number1, Question.number2, Question.QuestionType);
+        Question.QuestionLevel = QuestionLevel;
+        return Question;
+
+    case enQuestionLevel::Med:
+        Question.number1 = RNG(10, 50);
+        Question.number2 = RNG(10, 50);
+
+        Question.CorrectAnswer = simpleCalculator(Question.number1, Question.number2, Question.QuestionType);
+        Question.QuestionLevel = QuestionLevel;
+        return Question;
+
+    case enQuestionLevel::Hard:
+        Question.number1 = RNG(50, 100);
+        Question.number2 = RNG(50, 100);
+
+        Question.CorrectAnswer = simpleCalculator(Question.number1, Question.number2, Question.QuestionType);
+        Question.QuestionLevel = QuestionLevel;
+        return Question;
+    }
+
+    return Question;
+}
+
+void generateQuizzQuestion(stQuizz &Quizz)
+{
+    for (short Question = 0; Question < Quizz.NumberOfQuestion; Question++)
+    {
+        Quizz.QuestionList[Question] = GenerateQuestion(Quizz.QuestionLevel, Quizz.OpType);
+    }
+}
+
+void PrintTheQuestion(stQuizz &Quizz, short QuestionNumber)
+{
+    cout << "\n";
+    cout << "Question [" << QuestionNumber + 1 << "/" << Quizz.NumberOfQuestion << "]\n\n";
+    cout << Quizz.QuestionList[QuestionNumber].number1 << endl;
+    cout << Quizz.QuestionList[QuestionNumber].number2 << " ";
+    cout << GetOpTypeSymbol(Quizz.QuestionList[QuestionNumber].QuestionType);
+    cout << "\n_____________" << endl;
+}
+
+void SetScreenColor(bool Right)
+{
+    if (Right)
+        system("color 2F");
+    else
+        system("color 4F");
+}
+
+void CorrectTheQuestionAnswer(stQuizz &Quizz, short QuestionNumber)
+{
+    if (Quizz.QuestionList[QuestionNumber].PlayerAnswer != Quizz.QuestionList[QuestionNumber].CorrectAnswer)
+    {
+        Quizz.QuestionList[QuestionNumber].AnswerResult = false;
+        Quizz.NumberOfWrongAnswer++;
+
+        cout << "wrong answer not :3\n";
+        cout << "the write answer is : ";
+        cout << Quizz.QuestionList[QuestionNumber].CorrectAnswer;
+        cout << "\n";
+    }
+
+    else
+    {
+        Quizz.QuestionList[QuestionNumber].AnswerResult = true;
+        Quizz.NumberOfRightAnswer++;
+
+        cout << "correct answer :3\n";
+    }
+
+    cout << endl;
+
+    SetScreenColor(Quizz.QuestionList[QuestionNumber].AnswerResult);
+}
+
+void AskAndCorrectQuestionListAnswer(stQuizz &Quizz)
+{
+    for (short QuestionNumber = 0; QuestionNumber < Quizz.NumberOfQuestion; QuestionNumber++)
+    {
+        PrintTheQuestion(Quizz, QuestionNumber);
+        Quizz.QuestionList[QuestionNumber].PlayerAnswer = ReadQuestionAnswer();
+        CorrectTheQuestionAnswer(Quizz, QuestionNumber);
+    }
+
+    Quizz.isPass = (Quizz.NumberOfRightAnswer >= Quizz.NumberOfWrongAnswer);
+}
+
+string GetFinalResultsText(bool pass)
+{
+    if (pass)
+        return "pass";
+    else
+        return "fail";
+}
+
+void PrintQuizzResult(stQuizz Quizz)
+{
+    cout << "\n";
+    cout << "______________________________\n\n";
+    cout << "final results is : " << GetFinalResultsText(Quizz.isPass) << endl;
+    cout << "______________________________\n\n";
+
+    cout << "number off questions : " << Quizz.NumberOfQuestion << endl;
+    cout << "Question level : " << GetQuestionLevelText(Quizz.QuestionLevel) << endl;
+    cout << "Op type : " << GetOpTypeSymbol(Quizz.OpType) << endl;
+    cout << "number of right answers : " << Quizz.NumberOfRightAnswer << endl;
+    cout << "number of wrong answers : " << Quizz.NumberOfWrongAnswer << endl;
+    cout << "______________________________________";
+
+    if (Quizz.isPass)
+        system("color 2F"); // green
+    else
+        system("color 4F");
+}
+
+void PlayMathGame()
+{
+    stQuizz Quizz;
+    Quizz.NumberOfQuestion = ReadHowManyQuestions();
+    Quizz.QuestionLevel = (enQuestionLevel)ReadQuestionsLevel();
+    Quizz.OpType = ReadOpType();
+
+    generateQuizzQuestion(Quizz);
+    AskAndCorrectQuestionListAnswer(Quizz);
+    PrintQuizzResult(Quizz);
+}
+
+void ResetScreen()
+{
+    system("color 07");
+    system("cls");
+}
+
+void StartGame()
+{
+    char PlayGame = 'Y';
+
+    do
+    {
+        ResetScreen();
+        PlayMathGame();
+
+        cout << "\ndo u want to play again y/n : ";
+        cin >> PlayGame;
+
+    } while (PlayGame == 'y' || PlayGame == 'Y');
+}
+
+int main()
+{
+
+    srand((unsigned)time(NULL));
+
+    StartGame();
+
+    return 0;
+}
